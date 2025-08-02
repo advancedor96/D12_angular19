@@ -1,0 +1,40 @@
+<h1>Home</h1>
+<!-- 新增區域 -->
+<div class="simple-notes">
+  <h2>新增筆記</h2>
+  <div class="simple-note" style="border-left-color: #28a745;">
+    <textarea 
+      [value]="content()"
+      (input)="content.set($any($event.target).value)"
+      placeholder="輸入筆記內容..."
+      rows="2"
+      style="width: 100%; border: none; background: transparent; resize: none; outline: none;">
+    </textarea>
+    <button 
+      (click)="addNote()"
+      [disabled]="isLoading() || !content().trim()"
+      class="simple-btn">
+      {{ isLoading() ? '新增中...' : '新增' }}
+    </button>
+  </div>
+</div>
+
+
+<div class="simple-notes">
+  <h2>筆記列表</h2>
+  @for (note of notes(); track note.id) {
+    <div class="simple-note">
+      <!-- 🔥 新增標題列，包含時間和刪除按鈕 -->
+      <div class="note-header">
+        <small>ID: {{ note.id }} | {{ formatDate(note.createdAt) }}</small>
+        <button 
+          (click)="deleteNote(note.id)"
+          class="delete-btn"
+          title="刪除筆記">
+          ✕
+        </button>
+      </div>
+      <h3>{{ note.content }}</h3>
+    </div>
+  }
+</div>

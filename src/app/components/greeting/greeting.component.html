@@ -1,0 +1,8 @@
+<div class="greeting-card">
+    <p>name: {{ userName() }}</p>
+    @if (age() > 0){
+        <p>你的年齡: {{ age() }}</p>
+    }
+    <button (click)="userNameChange.emit('從子子元件來的')">hit "updateNameFromChild"</button>
+
+</div>
