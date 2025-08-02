@@ -1,0 +1,17 @@
+.example-spacer {
+  flex: 1 1 auto;
+}
+.example-container {
+  min-height: calc(100vh - 64px);
+}
+mat-toolbar{
+    background: #8db3f3;
+}
+.mat-drawer{
+    background: beige;
+    width: 170px;
+    border-radius: 0;
+}
+main{
+    padding: 20px;
+}
