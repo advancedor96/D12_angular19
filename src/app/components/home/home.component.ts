@@ -2,6 +2,16 @@ import { Component, OnInit,inject, signal } from '@angular/core';
 import { GreetingComponent } from '../greeting/greeting.component';
 import { HttpClient } from '@angular/common/http';
 import { environment } from '@src/environments/environment'; 
+import { MatCardModule } from '@angular/material/card';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
+import { MatButtonModule } from '@angular/material/button';
+import { MatIconModule } from '@angular/material/icon';
+import { MatSnackBar } from '@angular/material/snack-bar';
+import {MatChipsModule} from '@angular/material/chips';
+import { MatDialog } from '@angular/material/dialog';
+import { DeleteDialogComponent } from '../delete-dialog/delete-dialog.component';
+import { EditDialogComponent } from '../edit-dialog/edit-dialog.component';
 interface Note{
   id: number;
   content: string;
@@ -12,12 +22,14 @@ interface Note{
 
 @Component({
   selector: 'app-home',
-  imports: [],
+  imports: [MatCardModule, MatFormFieldModule, MatInputModule, MatButtonModule, MatIconModule, MatChipsModule ],
   templateUrl: './home.component.html',
   styleUrl: './home.component.scss'
 })
 
 export class HomeComponent implements OnInit {
+  private dialog = inject(MatDialog);
+  private snackBar = inject(MatSnackBar);
   apiUrl = environment.apiUrl;  // 使用環境變數
   private http = inject(HttpClient);
   myName = signal('原來名稱')
@@ -32,6 +44,14 @@ export class HomeComponent implements OnInit {
 
   addNote(){
     const noteContent = this.content().trim();
+    if (!noteContent) {
+      this.snackBar.open('請輸入筆記內容！', '關閉', {
+        duration: 3000,  // 3秒後自動關閉
+        horizontalPosition: 'center',
+        verticalPosition: 'top'
+      });
+      return;
+    }
 
     this.isLoading.set(true);
 
@@ -56,30 +76,53 @@ export class HomeComponent implements OnInit {
     });
   }
   deleteNote(noteId: number) {
-    if (!confirm('確定要刪除這則筆記嗎？')) {
-      return;
-    }
-
-    this.http.delete(`${this.apiUrl}/api/notes/${noteId}`, { 
-      observe: 'response'
-    }).subscribe({
-      next: (response) => {
-        console.log('刪除成功:', noteId);
-        console.log('後端回應:', response);
-        // 重新載入筆記列表
-        this.loadNotes();
-      },
-      error: (error) => {
-        console.error('錯誤詳情:', {
-          status: error.status,
-          statusText: error.statusText,
-          url: error.url,
-          message: error.message
+    const dialogRef = this.dialog.open(DeleteDialogComponent);
+    
+    dialogRef.afterClosed().subscribe(result => {
+      if (result) {
+        this.http.delete(`${this.apiUrl}/api/notes/${noteId}`, { 
+          observe: 'response'
+        }).subscribe({
+          next: () => {
+            this.loadNotes();
+            this.snackBar.open('刪除成功！', '關閉', { duration: 2000 });
+          },
+          error: (error) => {
+            console.error('錯誤詳情:', error);
+            this.snackBar.open('刪除失敗，請重試！', '關閉', { duration: 2000 });
+          }
         });
-        alert('刪除筆記失敗，請重試！');
+      }
+    });
+   
+  }
+  editNote(note: Note) {
+    const dialogRef = this.dialog.open(EditDialogComponent, {
+      width: '500px',
+      data: { content: note.content }
+    });
+
+    dialogRef.afterClosed().subscribe(result => {
+      if (result) {
+        this.updateNote(note.id, result);
       }
     });
   }
+  updateNote(id: number, content: string) {
+    this.http.put<Note>(`${this.apiUrl}/api/notes/${id}`, { 
+      content 
+    }).subscribe({
+      next: () => {
+        this.loadNotes();
+        this.snackBar.open('更新成功！', '關閉', { duration: 2000 });
+      },
+      error: (error) => {
+        console.error('更新失敗:', error);
+        this.snackBar.open('更新失敗，請重試！', '關閉', { duration: 2000 });
+      }
+    });
+  }
+  
   loadNotes() {
     this.http.get<Note[]>(`${this.apiUrl}/api/notes`).subscribe({
       next: (notes) => {

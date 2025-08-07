@@ -1,40 +1,62 @@
-<h1>Home</h1>
-<!-- 新增區域 -->
-<div class="simple-notes">
-  <h2>新增筆記</h2>
-  <div class="simple-note" style="border-left-color: #28a745;">
-    <textarea 
-      [value]="content()"
-      (input)="content.set($any($event.target).value)"
-      placeholder="輸入筆記內容..."
-      rows="2"
-      style="width: 100%; border: none; background: transparent; resize: none; outline: none;">
-    </textarea>
+<mat-card class="add-note-card">
+  <mat-card-header>
+    <mat-card-title>📝 New Note</mat-card-title>
+  </mat-card-header>
+  
+  <mat-card-content>
+    <mat-form-field class="full-width">
+      <textarea 
+        matInput
+        [value]="content()"
+        (input)="content.set($any($event.target).value)"
+        placeholder="Enter your note..."
+        rows="2">
+      </textarea>
+    </mat-form-field>
+  </mat-card-content>
+  
+  <mat-card-actions align="end">
     <button 
+      mat-raised-button 
+      color="primary"
       (click)="addNote()"
-      [disabled]="isLoading() || !content().trim()"
-      class="simple-btn">
-      {{ isLoading() ? '新增中...' : '新增' }}
+      [disabled]="isLoading()">
+      <mat-icon>add</mat-icon>
+      {{ isLoading() ? 'Adding...' : 'Add Note' }}
     </button>
-  </div>
-</div>
+  </mat-card-actions>
+</mat-card>
 
-
-<div class="simple-notes">
-  <h2>筆記列表</h2>
+<!-- 筆記列表 -->
+<div class="notes-container">
+  <h2>📋 Note List</h2>
   @for (note of notes(); track note.id) {
-    <div class="simple-note">
-      <!-- 🔥 新增標題列，包含時間和刪除按鈕 -->
-      <div class="note-header">
-        <small>ID: {{ note.id }} | {{ formatDate(note.createdAt) }}</small>
-        <button 
-          (click)="deleteNote(note.id)"
-          class="delete-btn"
-          title="刪除筆記">
-          ✕
-        </button>
-      </div>
-      <h3>{{ note.content }}</h3>
-    </div>
+    <mat-card class="note-card">
+      <mat-card-header>
+        <mat-card-subtitle>
+          <mat-chip class="xxxxxx_small_chip">{{ note.id }}</mat-chip>
+          {{ formatDate(note.createdAt) }}
+        </mat-card-subtitle>
+        <div class="action-buttons">
+          <button 
+            mat-icon-button 
+            color="primary" 
+            (click)="editNote(note)"
+            class="edit-button">
+            <mat-icon>edit</mat-icon>
+          </button>
+          <button 
+            mat-icon-button 
+            color="warn" 
+            (click)="deleteNote(note.id)"
+            class="delete-button">
+            <mat-icon>close</mat-icon>
+          </button>
+        </div>
+      </mat-card-header>
+      <mat-card-content>
+        <p>{{ note.content }}</p>
+      </mat-card-content>
+    </mat-card>
   }
 </div>

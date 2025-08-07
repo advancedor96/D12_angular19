@@ -7,10 +7,14 @@
 mat-toolbar{
     background: #8db3f3;
 }
+.mat-mdc-list-item[routerLink] {
+  cursor: pointer;
+}
 .mat-drawer{
     background: beige;
     width: 170px;
     border-radius: 0;
+    
 }
 main{
     padding: 20px;
